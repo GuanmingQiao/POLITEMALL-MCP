@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/GuanmingQiao/POLITEMALL-MCP/compare/v0.4.0...v0.5.0) (2026-11-30)
+
+
+### Features
+
+* add navigation, live typing and sharper stream to sign-in browser ([#30](https://github.com/GuanmingQiao/POLITEMALL-MCP/issues/30)) ([bbf1a74](https://github.com/GuanmingQiao/POLITEMALL-MCP/commit/bbf1a749fe41725124cd53c50b1b34501153851c))
+
 ## [0.4.0](https://github.com/GuanmingQiao/POLITEMALL-MCP/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
