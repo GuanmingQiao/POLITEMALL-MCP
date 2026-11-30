@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/GuanmingQiao/POLITEMALL-MCP/compare/v0.3.0...v0.4.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* AWS_REGION and MASTER_KEY_SECRET_ID are replaced by AZURE_KEY_VAULT_URL and AZURE_KEY_VAULT_SECRET_NAME.
+
+### Features
+
+* host the server on Azure and read the master key from Key Vault ([#27](https://github.com/GuanmingQiao/POLITEMALL-MCP/issues/27)) ([5aa7536](https://github.com/GuanmingQiao/POLITEMALL-MCP/commit/5aa75368fd5804990529bd5c8333db2c092a51b7))
+
+
+### Bug Fixes
+
+* stop a failed sign-in test from starving the next ones ([#24](https://github.com/GuanmingQiao/POLITEMALL-MCP/issues/24)) ([3938e8d](https://github.com/GuanmingQiao/POLITEMALL-MCP/commit/3938e8d9390b0f290d4bae84d94cb7e13930888e))
+
 ## [0.3.0](https://github.com/GuanmingQiao/POLITEMALL-MCP/compare/v0.2.0...v0.3.0) (2026-10-23)
 
 
