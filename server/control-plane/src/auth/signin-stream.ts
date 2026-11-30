@@ -40,10 +40,17 @@ button{cursor:pointer}button:hover{border-color:var(--accent)}input{flex:1;min-w
 <p id="status" role="status">Connecting…</p>
 <div class="frame"><canvas id="screen" width="${VIEWPORT.width}" height="${VIEWPORT.height}" tabindex="0"></canvas></div>
 <div class="row">
-<input id="phone" type="text" placeholder="On a phone: tap here to type, then press Send" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button id="send" type="button">Send</button>
+<button id="back" type="button" title="Go back one page">&larr; Back</button>
+<button id="fwd" type="button" title="Go forward one page">Forward &rarr;</button>
+<button id="reload" type="button" title="Reload this page">Reload</button>
 <button id="pm" type="button">Open POLITEMall</button>
 <button id="nyp" type="button">Open NYP</button>
+</div>
+<p>Typing on a phone or tablet, or not getting the Authenticator push? Click the field on the page above (for example the password or code box), then type here. What you type goes straight into that field.</p>
+<div class="row">
+<input id="phone" type="text" placeholder="Type here (password or code)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+<button id="enter" type="button">Enter</button>
+<button id="tab" type="button">Tab</button>
 </div></main>
 <script nonce="${nonce}">
 (()=>{
@@ -58,7 +65,7 @@ function connect(){
   ws.binaryType='arraybuffer';
   ws.onopen=()=>{tries=0};
   ws.onmessage=async e=>{
-    if(typeof e.data!=='string'){try{const b=await createImageBitmap(new Blob([e.data],{type:'image/jpeg'}));g.drawImage(b,0,0,W,H);b.close&&b.close()}catch{}return}
+    if(typeof e.data!=='string'){try{const b=await createImageBitmap(new Blob([e.data],{type:'image/jpeg'}));if(c.width!==b.width||c.height!==b.height){c.width=b.width;c.height=b.height}g.drawImage(b,0,0);b.close&&b.close()}catch{}return}
     const m=JSON.parse(e.data);
     if(m.type==='status')st.textContent=m.message;
     if(m.type==='done'){ended=true;st.textContent='Signed in. You can close this tab.'+(m.notice?' '+m.notice:'');if(m.redirect)setTimeout(()=>location.replace(m.redirect),m.notice?5000:0)}
@@ -79,7 +86,23 @@ c.addEventListener('pointerup',e=>send({t:'mouse',type:'up',button:e.button,...p
 c.addEventListener('pointermove',e=>{if(e.buttons)send({t:'mouse',type:'move',...pt(e)})});
 c.addEventListener('wheel',e=>{e.preventDefault();send({t:'mouse',type:'wheel',dx:e.deltaX,dy:e.deltaY,...pt(e)})},{passive:false});
 c.addEventListener('keydown',e=>{if(e.key==='Dead'||e.isComposing)return;e.preventDefault();send({t:'key',key:e.key,shift:e.shiftKey,ctrl:e.ctrlKey,alt:e.altKey,meta:e.metaKey})});
-document.getElementById('send').onclick=()=>{const i=document.getElementById('phone');if(i.value){send({t:'text',text:i.value});i.value=''}};
+const ph=document.getElementById('phone');let prev='';
+const reset=()=>{ph.value='';prev=''};
+c.addEventListener('pointerdown',reset);
+ph.addEventListener('input',()=>{
+  const v=ph.value;let i=0;
+  while(i<prev.length&&i<v.length&&prev[i]===v[i])i++;
+  const del=Math.min(prev.length-i,200),add=v.slice(i,i+512);
+  for(let n=0;n<del;n++)send({t:'key',key:'Backspace'});
+  if(add)send({t:'text',text:add});
+  prev=v;
+});
+ph.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send({t:'key',key:'Enter'});reset()}});
+document.getElementById('enter').onclick=()=>{send({t:'key',key:'Enter'});reset();ph.focus()};
+document.getElementById('tab').onclick=()=>{send({t:'key',key:'Tab'});reset();ph.focus()};
+document.getElementById('back').onclick=()=>send({t:'nav',action:'back'});
+document.getElementById('fwd').onclick=()=>send({t:'nav',action:'forward'});
+document.getElementById('reload').onclick=()=>send({t:'nav',action:'reload'});
 document.getElementById('pm').onclick=()=>send({t:'open',school:'politemall'});
 document.getElementById('nyp').onclick=()=>send({t:'open',school:'nyp'});
 })();
@@ -257,6 +280,7 @@ function serve(ws: WebSocket, id: string, ip: string, deps?: SigninDeps): void {
     }
     const m = msg as { t?: string; school?: unknown };
     if (m.t === "open") void current.session.openSchool(m.school);
+    else if (m.t === "nav") void current.session.navigate((m as { action?: unknown }).action);
     else void current.session.input(msg);
   });
   // The viewer went away. The browser is kept for a grace period, then closed with everything it

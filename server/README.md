@@ -40,6 +40,8 @@ host names only. `SIGNIN_NET_MODE=report` turns blocking into reporting without 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SIGNIN_NET_MODE` | (block) | `report` logs what would be blocked but lets it through |
+| `SIGNIN_SCALE` | `2` | Sharpness of the streamed browser (device pixel ratio, 1 to 3); higher is crisper but sends more data |
+| `SIGNIN_JPEG_QUALITY` | `75` | JPEG quality of streamed frames (10 to 100) |
 | `SIGNIN_FIRST_INPUT_MS` | `60000` | A started browser with no viewer input in this time is closed |
 | `SIGNIN_STARTS_PER_WINDOW` | `20` | Browsers one IP may start per window |
 | `SIGNIN_START_WINDOW_MS` | `600000` | The window for the above, and for counting strikes |
