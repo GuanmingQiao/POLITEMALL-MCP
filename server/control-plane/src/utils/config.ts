@@ -45,6 +45,10 @@ export const config = {
   // Streamed sign-in browsers: how many at once, and how long one may stay open.
   signinMaxConcurrent: Number(process.env.SIGNIN_MAX_CONCURRENT ?? 1),
   signinTimeoutMs: Number(process.env.SIGNIN_TIMEOUT_MS ?? 5 * 60 * 1000),
+  // Sharpness of the streamed view: the browser renders at this device pixel ratio (1 to 3) and the
+  // frames are sent at that size, so text stays crisp on high-density screens. JPEG quality is 1-100.
+  signinScale: Math.min(3, Math.max(1, Number(process.env.SIGNIN_SCALE ?? 2) || 2)),
+  signinJpegQuality: Math.min(100, Math.max(10, Number(process.env.SIGNIN_JPEG_QUALITY ?? 75) || 75)),
   // A started browser is closed when its viewer sends no input within this time.
   signinFirstInputMs: Number(process.env.SIGNIN_FIRST_INPUT_MS ?? 60 * 1000),
   // Per client IP: browsers that may be started per window, how many sign-ins in a row may end

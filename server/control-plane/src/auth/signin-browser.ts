@@ -83,13 +83,15 @@ function schoolHosts(): string[] {
 // `headed` is the local sign-in: a visible window on the person's own computer, at its natural
 // size, with none of the hosted protections that exist to guard the server from a remote user's
 // page (the request allowlist) or to suit a browser nobody can touch (the WebAuthn shim).
-export async function launchBrowser(storageState?: string, opts: { headed?: boolean } = {}): Promise<LaunchedBrowser> {
+export async function launchBrowser(storageState?: string, opts: { headed?: boolean; scale?: number } = {}): Promise<LaunchedBrowser> {
   const headed = opts.headed === true;
   const args = chromiumArgs();
   const browser = await launchBrowserProcess(chromium.launch.bind(chromium), { headless: !headed, args }, { local: config.local });
   try {
     const context = await browser.newContext({
       viewport: headed ? null : VIEWPORT,
+      // A higher pixel ratio makes the streamed frames larger and sharper; page layout is unchanged.
+      deviceScaleFactor: headed ? undefined : opts.scale,
       storageState: storageState ? JSON.parse(storageState) : undefined,
       locale: "en-SG",
       timezoneId: "Asia/Singapore",

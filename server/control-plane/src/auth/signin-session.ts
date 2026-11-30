@@ -36,7 +36,16 @@ export interface SigninDeps {
   launch: (storageState?: string) => Promise<LaunchedBrowser>;
 }
 
-const defaultDeps: SigninDeps = { mint: (o) => mintToken(o), launch: (s) => launchBrowser(s) };
+const defaultDeps: SigninDeps = { mint: (o) => mintToken(o), launch: (s) => launchBrowser(s, { scale: config.signinScale }) };
+
+// Frames are sent at the browser's device pixel size so they stay sharp when shown large.
+const screencastParams = () => ({
+  format: "jpeg" as const,
+  quality: config.signinJpegQuality,
+  maxWidth: Math.round(VIEWPORT.width * config.signinScale),
+  maxHeight: Math.round(VIEWPORT.height * config.signinScale),
+  everyNthFrame: 1,
+});
 
 const KEY_CODES: Record<string, number> = {
   Backspace: 8, Tab: 9, Enter: 13, Escape: 27, Delete: 46, Home: 36, End: 35,
@@ -85,7 +94,7 @@ export class SigninSession {
         if (!this.finished) this.io.frame(Buffer.from(frame.data, "base64"));
         void this.cdp?.send("Page.screencastFrameAck", { sessionId: frame.sessionId }).catch(() => undefined);
       });
-      await this.cdp.send("Page.startScreencast", { format: "jpeg", quality: 55, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 1 });
+      await this.cdp.send("Page.startScreencast", screencastParams());
       this.io.status("Sign in with your Microsoft account.");
       this.firstInputTimer = setTimeout(() => void this.noInput(), this.firstInputMs);
       this.firstInputTimer.unref?.();
@@ -161,9 +170,21 @@ export class SigninSession {
       // Starting a screencast that is already running sends nothing until the page changes, so it
       // is stopped first: the restart draws the current page straight away.
       await this.cdp.send("Page.stopScreencast").catch(() => undefined);
-      await this.cdp
-        .send("Page.startScreencast", { format: "jpeg", quality: 55, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 1 })
-        .catch(() => undefined);
+      await this.cdp.send("Page.startScreencast", screencastParams()).catch(() => undefined);
+    }
+  }
+
+  // The person pressed Back, Forward or Reload so they can recover from a wrong click.
+  async navigate(action: unknown): Promise<void> {
+    if (this.finished || !this.launched) return;
+    const page = this.launched.page;
+    this.acceptedInput();
+    try {
+      if (action === "back") await page.goBack({ waitUntil: "domcontentloaded", timeout: 20_000 });
+      else if (action === "forward") await page.goForward({ waitUntil: "domcontentloaded", timeout: 20_000 });
+      else if (action === "reload") await page.reload({ waitUntil: "domcontentloaded", timeout: 20_000 });
+    } catch {
+      // Nothing to go back to, or the page is mid-navigation; the view simply stays put.
     }
   }
 
